@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case: The Food Pyramid Mystery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --folder-color: #2b2b2b;
+            --text-color: #f0f0f0;
+            --accent-yellow: #f1c40f;
+            --accent-red: #e74c3c;
+            --accent-green: #2ecc71;
+            --accent-blue: #3498db;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier Prime', monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .case-file-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--folder-color);
+            border: 3px solid #333;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 25px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .header-tape {
+            background-color: var(--accent-yellow);
+            color: #000;
+            font-family: 'Special Elite', cursive;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            transform: rotate(-1deg);
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        nav.tab-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #444;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: #333;
+            color: #aaa;
+            border: 1px solid #444;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-weight: bold;
+            min-height: 44px;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: var(--accent-yellow);
+            color: #000;
+            border-color: var(--accent-yellow);
+        }
+
+        .tab-btn.teacher-tab {
+            background: #2c3e50;
+            color: #fff;
+            margin-left: auto;
+        }
+
+        .tab-btn.teacher-tab.active {
+            background: var(--accent-blue);
+            color: #fff;
+        }
+
+        .page-content {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2, h3 {
+            font-family: 'Special Elite', cursive;
+            color: var(--accent-yellow);
+            border-bottom: 1px dashed #444;
+            padding-bottom: 8px;
+        }
+
+        .btn {
+            background-color: #444;
+            color: #fff;
+            border: 2px solid #555;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-family: 'Courier Prime', monospace;
+            cursor: pointer;
+            border-radius: 4px;
+            min-height: 48px;
+            margin: 10px 0;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #555;
+        }
+
+        .audio-btn {
+            background-color: #2a2a2a;
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Suspect Grid */
+        .suspect-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .suspect-card {
+            background: #222;
+            border: 2px dashed #444;
+            padding: 15px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s;
+        }
+
+        .suspect-card:hover {
+            border-color: var(--accent-yellow);
+        }
+
+        .stamp {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-10deg);
+            font-family: 'Special Elite', cursive;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 5px 10px;
+            border: 3px solid transparent;
+            display: none;
+            z-index: 10;
+        }
+
+        /* Blueprint Layout */
+        .blueprint-container {
+            background: #0f2027;
+            background: linear-gradient(to right, #203a43, #2c5364);
+            border: 3px double #3498db;
+            padding: 20px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pyramid-level {
+            background: rgba(0,0,0,0.4);
+            border: 1px dashed rgba(255,255,255,0.3);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pyramid-level:hover {
+            background: rgba(241, 196, 15, 0.1);
+            border-color: var(--accent-yellow);
+        }
+
+        /* Notebook Matrix */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .notebook-page {
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 200px;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .notebook-page.yellow { background-color: #fef5d1; border-left: 8px solid var(--accent-yellow); }
+        .notebook-page.black { background-color: #d1d1d1; border-left: 8px solid #333; }
+        .notebook-page.green { background-color: #d1f2d9; border-left: 8px solid var(--accent-green); }
+
+        .notebook-page h4 {
+            margin-top: 0;
+            font-family: 'Special Elite', cursive;
+            border-bottom: 1px solid rgba(0,0,0,0.2);
+            padding-bottom: 5px;
+        }
+
+        .notebook-page select {
+            width: 100%;
+            padding: 5px;
+            margin: 5px 0 15px 0;
+            font-family: 'Courier Prime', monospace;
+            background: #fff;
+            border: 1px solid #999;
+        }
+
+        /* Lunchbox Game Layout */
+        .game-zone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .lunchbox-grid, .evidence-pool {
+            flex: 1;
+            min-width: 280px;
+            background: #222;
+            border: 2px solid #444;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .lunchbox-slots {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            min-height: 150px;
+            border: 2px dashed #666;
+            background: #111;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .evidence-tokens {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .token {
+            background: #333;
+            border: 1px solid #555;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: grab;
+            user-select: none;
+            font-weight: bold;
+        }
+
+        .token.unhealthy { border-color: var(--accent-red); color: #ff8888; }
+        .token.healthy { border-color: var(--accent-green); color: #88ff88; }
+        .token.moderate { border-color: var(--accent-blue); color: #8888ff; }
+
+        /* Teacher Layout adjustments */
+        .teacher-box {
+            background: #222;
+            border-left: 5px solid var(--accent-blue);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        table.dskp-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: #222;
+        }
+
+        table.dskp-table th, table.dskp-table td {
+            border: 1px solid #444;
+            padding: 10px;
+            text-align: left;
+        }
+
+        table.dskp-table th {
+            background: #333;
+            color: var(--accent-yellow);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="case-file-container">
+        <div class="header-tape">📂 CONFIDENTIAL: JUNIOR DETECTIVE HQ 📂</div>
+
+        <!-- Dynamic Navigation Control System -->
+        <nav class="tab-menu">
+            <button class="tab-btn active" onclick="switchTab(event, 'induction')">Briefing</button>
+            <button class="tab-btn" onclick="switchTab(event, 'presentation')">Blueprint</button>
+            <button class="tab-btn" onclick="switchTab(event, 'practice')">Case File</button>
+            <button class="tab-btn" onclick="switchTab(event, 'production')">Stakeout</button>
+            <button class="tab-btn" onclick="switchTab(event, 'conclusion')">Exit Badge</button>
+            <button class="tab-btn teacher-tab" onclick="switchTab(event, 'teacher')">🎓 Teacher's Corner</button>
+        </nav>
+
+        <!-- PAGE 2: SET INDUCTION -->
+        <div id="induction" class="page-content active">
+            <h2>STAGE 1: THE SUSPECT PROFILES</h2>
+            <button class="btn audio-btn" onclick="speakText('Attention, Junior Detectives! A crime is happening in our body. Bad food is stealing our energy! Look at the two suspects below. Click on the criminal item that makes your body feel slow and tired!')">🔊 LISTEN TO HQ BRIEFING</button>
+            <p>Attention, Junior Detectives! A crime is happening in our body. Bad food is stealing our energy! Look at the two suspects below. Click on the criminal item that makes your body feel slow and tired!</p>
+
+            <div class="suspect-grid">
+                <div class="suspect-card" onclick="triggerStamp(this, 'safe')">
+                    <h3>Suspect A</h3>
+                    <div style="font-size: 4rem; margin: 10px 0;">🍎</div>
+                    <strong>Shiny Red Apple</strong>
+                    <div class="stamp" style="color: var(--accent-green); border-color: var(--accent-green);">INNOCENT</div>
+                    <p class="feedback-text" style="display:none; margin-top:15px; font-size:0.9rem; color:var(--accent-green);">Great job! The Apple is innocent. It has vitamins to help you run fast!</p>
+                </div>
+
+                <div class="suspect-card" onclick="triggerStamp(this, 'crime')">
+                    <h3>Suspect B</h3>
+                    <div style="font-size: 4rem; margin: 10px 0;">🍜</div>
+                    <strong>Greasy Instant Noodles</strong>
+                    <div class="stamp" style="color: var(--accent-red); border-color: var(--accent-red);">CRIMINAL</div>
+                    <p class="feedback-text" style="display:none; margin-top:15px; font-size:0.9rem; color:var(--accent-red);">Aha! Caught you! Too much oil and salt slows down our heart. Let's look for more clues!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: PRESENTATION -->
+        <div id="presentation" class="page-content">
+            <h2>STAGE 2: BLUEPRINT DECODE MAP</h2>
+            <p>The Malaysian Food Pyramid blueprint has changed! Scan the security levels below from bottom to top. Click the padlocks to read and hear the secret codes.</p>
+
+            <div class="blueprint-container">
+                <div class="pyramid-level" onclick="speakText('Floor 4 is the danger vault. Fats, oils, sugar, and salt are at the top. Eat the LEAST! Too much will harm your body.')">
+                    <span><strong>[Level 4: Top Vault]</strong> Fats, Oils, Sugar & Salt</span>
+                    <button class="btn audio-btn" style="margin:0;">🔒 DECODE (LEAST)</button>
+                </div>
+                <div class="pyramid-level" onclick="speakText('Floor 3 is protein. Fish, meat, and milk live here. Eat in MODERATION to grow tall and strong.')">
+                    <span><strong>[Level 3: High Security]</strong> Fish, Meat & Milk</span>
+                    <button class="btn audio-btn" style="margin:0;">🔒 DECODE (MODERATION)</button>
+                </div>
+                <div class="pyramid-level" onclick="speakText('Floor 2 is next. Rice, noodles, and bread moved up! Eat LESS than fruits. They give you muscle power.')">
+                    <span><strong>[Level 2: Mid Security]</strong> Rice, Noodles & Bread</span>
+                    <button class="btn audio-btn" style="margin:0;">🔒 DECODE (LESS)</button>
+                </div>
+                <div class="pyramid-level" onclick="speakText('Floor 1 is the base! Fruits and vegetables are at the bottom now. We must eat the MOST here! Eat 5 servings every day.')">
+                    <span><strong>[Level 1: Bottom Floor]</strong> Fruits & Vegetables</span>
+                    <button class="btn audio-btn" style="margin:0;">🔒 DECODE (MOST)</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; background:#222; padding:15px; border-radius:6px; border-left:4px solid var(--accent-red)">
+                <h3>🎩 RED HAT INVESTIGATION (Detective Gut Feeling)</h3>
+                <p>How does your detective gut feel about eating more vegetables than rice now?</p>
+                <button class="btn" onclick="alert('Gut feeling saved! 🤠 You feel brave and ready!')">🤠 Happy / Ready</button>
+                <button class="btn" onclick="alert('Gut feeling saved! 😰 Do not worry, veggies make you strong!')">😰 Worried</button>
+                <button class="btn" onclick="alert('Gut feeling saved! 🧐 Curiosity is the mark of a fine investigator!')">🧐 Curious</button>
+            </div>
+        </div>
+
+        <!-- PAGE 4: PRACTICE -->
+        <div id="practice" class="page-content">
+            <h2>STAGE 3: THE DETECTIVE'S NOTEBOOK MATRIX</h2>
+            <p>Open your Case File Notebook, Detective! Let's examine <strong>The Case of Sugar and Soda</strong>. Read the evidence box below, scan for keywords, and classify the details into the matrix system.</p>
+
+            <div style="background:#111; padding:15px; border-radius:6px; border-left:4px solid var(--accent-yellow); margin-bottom:20px;">
+                <strong>📦 CLUE FILE EVIDENCE TEXT:</strong><br>
+                <p style="margin-bottom:0; font-style:italic;">"Soda tastes sweet and good. It gives fast energy. But soda has too much sugar! It hurts your teeth. It makes your body lazy. You can drink plain water or fresh milk instead."</p>
+            </div>
+
+            <div class="matrix-grid">
+                <div class="notebook-page yellow">
+                    <h4>🟡 YELLOW HAT:<br>The Benefits</h4>
+                    <label>Clue 1:</label>
+                    <select id="y1"><option>-- Choose Clue --</option><option>sweet and good</option><option>hurts teeth</option></select>
+                    <label>Clue 2:</label>
+                    <select id="y2"><option>-- Choose Clue --</option><option>lazy body</option><option>fast energy</option></select>
+                </div>
+
+                <div class="notebook-page black">
+                    <h4>⚫ BLACK HAT:<br>The Dangers</h4>
+                    <label>Danger 1:</label>
+                    <select id="b1"><option>-- Choose Clue --</option><option>hurts your teeth</option><option>fresh milk</option></select>
+                    <label>Danger 2:</label>
+                    <select id="b2"><option>-- Choose Clue --</option><option>fast energy</option><option>makes body lazy</option></select>
+                </div>
+
+                <div class="notebook-page green">
+                    <h4>🟢 GREEN HAT:<br>Creative Fixes</h4>
+                    <label>Change to:</label>
+                    <select id="g1"><option>-- Choose Clue --</option><option>plain water</option><option>sweet soda</option></select>
+                    <label>Or drink:</label>
+                    <select id="g2"><option>-- Choose Clue --</option><option>greasy noodles</option><option>fresh milk</option></select>
+                </div>
+            </div>
+            <center><button class="btn" onclick="checkMatrixAnswers()" style="background:var(--accent-yellow); color:#000; font-weight:bold; margin-top:20px;">📝 CROSS-EXAMINE CLUES</button></center>
+        </div>
+
+        <!-- PAGE 5: PRODUCTION & ASSESSMENT -->
+        <div id="production" class="page-content">
+            <h2>STAGE 4: STAKEOUT LUNCHBOX</h2>
+            <p><strong>Task 1: Tactical Setup.</strong> Click elements from your collection pool on the right to lock them safely into your left Stakeout Lunchbox. Rule: Pack 3 healthy items and 1 moderate energy source. Do not alert the sensors with top vault items!</p>
+            
+            <div class="game-zone">
+                <div class="lunchbox-grid">
+                    <h3>🍱 Stakeout Lunchbox</h3>
+                    <div class="lunchbox-slots" id="lunchboxSlots">
+                        <!-- Items dynamically added here via JavaScript -->
+                    </div>
+                    <button class="btn" onclick="clearLunchbox()" style="width:100%; font-size:0.8rem; padding:5px;">Clear Box</button>
+                </div>
+
+                <div class="evidence-pool">
+                    <h3>🧪 Evidence Pool</h3>
+                    <div class="evidence-tokens">
+                        <div class="token healthy" onclick="tryPack('🥦 Broccoli', 'healthy')">🥦 Broccoli</div>
+                        <div class="token healthy" onclick="tryPack('🥕 Carrots', 'healthy')">🥕 Carrots</div>
+                        <div class="token healthy" onclick="tryPack('🍎 Apple', 'healthy')">🍎 Apple</div>
+                        <div class="token healthy" onclick="tryPack('🍌 Banana', 'healthy')">🍌 Banana</div>
+                        <div class="token moderate" onclick="tryPack('🐟 Fish', 'moderate')">🐟 Fish</div>
+                        <div class="token moderate" onclick="tryPack('🍚 Rice', 'moderate')">🍚 Rice</div>
+                        <div class="token unhealthy" onclick="tryPack('🥤 Soda', 'unhealthy')">🥤 Soda</div>
+                        <div class="token unhealthy" onclick="tryPack('🍩 Doughnut', 'unhealthy')">🍩 Doughnut</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:30px; background:#222; padding:15px; border-radius:6px; border-left:4px solid var(--accent-blue)">
+                <h3>📻 Task 2: Digital Walkie-Talkie Audio Report</h3>
+                <p>Click the record system simulation below to verify your name and menu options out loud back to Headquarters framework.</p>
+                <div style="background:#111; padding:10px; margin:10px 0; font-style:italic;">
+                    "Calling HQ. This is Detective <input type="text" placeholder="[Your Name]" style="font-family:'Courier Prime'; background:transparent; border:none; border-bottom:1px solid #fff; color:var(--accent-yellow); text-align:center;">. My lunchbox is safe. I have locked items into my box. Over!"
+                </div>
+                <button class="btn audio-btn" onclick="alert('Audio collection device initialized... Verification frame successfully captured!')">🎙️ INITIALIZE RECORD SIMULAT
